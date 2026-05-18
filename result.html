@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Your AI dance analysis results - accuracy scores and feedback.">
+
+    <title>Results - AI Dance Tutor</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    {% set scores = result.get('scores', {}) %}
+    {% set feedback = result.get('feedback', []) %}
+    {% set videos = result.get('skeleton_videos', {}) %}
+
+    {% set overall_accuracy = scores.get('overall_accuracy', 0) | float %}
+    {% set arm_accuracy = scores.get('arm_accuracy', 0) | float %}
+    {% set leg_accuracy = scores.get('leg_accuracy', 0) | float %}
+
+    <div class="bg-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <span class="brand-icon">AI</span>
+            <span class="brand-text">AI Dance Tutor</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/upload" class="nav-link">Upload</a>
+        </div>
+    </nav>
+
+    <section class="result-section">
+
+        {% if not result or result.get('error') %}
+
+        <div class="error-banner glass-card">
+
+            <h2>Error</h2>
+
+            <p>{{ result.get('error', 'No result data available. Please try uploading a video.') }}</p>
+
+            <a href="/upload" class="btn btn-primary btn-lg">Upload Video</a>
+
+        </div>
+
+        {% else %}
+
+        <div class="section-header">
+            <h1 class="section-title">Your Dance Analysis</h1>
+
+            <p class="section-subtitle">
+                Session:
+                <span class="mono">{{ result.get('session_id', '') }}</span>
+            </p>
+        </div>
+
+        <!-- SCORE GRID -->
+
+        <div class="score-grid">
+
+            <!-- OVERALL -->
+
+            <div class="score-card score-card-main glass-card">
+
+                <h2>Overall Accuracy</h2>
+
+                <div class="score-ring-container">
+
+                    <svg class="score-ring" viewBox="0 0 120 120">
+
+                        <circle class="score-ring-bg"
+                            cx="60"
+                            cy="60"
+                            r="54" />
+
+                        <circle class="score-ring-fill"
+                            cx="60"
+                            cy="60"
+                            r="54"
+                            style="--score: {{ overall_accuracy }};"
+                            data-score="{{ overall_accuracy }}" />
+                    </svg>
+
+                    <div class="score-value">
+                        <span class="score-number"
+                            data-target="{{ overall_accuracy }}">0</span>
+
+                        <span class="score-percent">%</span>
+                    </div>
+
+                </div>
+
+                <p class="score-label">
+
+                    {% if overall_accuracy >= 85 %}
+                    Excellent Performance!
+
+                    {% elif overall_accuracy >= 70 %}
+                    Great Job!
+
+                    {% elif overall_accuracy >= 50 %}
+                    Keep Practicing!
+
+                    {% else %}
+                    Room for Improvement
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+            <!-- ARM -->
+
+            <div class="score-card glass-card">
+
+                <h2>Arm Accuracy</h2>
+
+                <div class="score-ring-container small">
+
+                    <svg class="score-ring" viewBox="0 0 120 120">
+
+                        <circle class="score-ring-bg"
+                            cx="60"
+                            cy="60"
+                            r="54" />
+
+                        <circle class="score-ring-fill arm"
+                            cx="60"
+                            cy="60"
+                            r="54"
+                            style="--score: {{ arm_accuracy }};"
+                            data-score="{{ arm_accuracy }}" />
+                    </svg>
+
+                    <div class="score-value">
+
+                        <span class="score-number"
+                            data-target="{{ arm_accuracy }}">0</span>
+
+                        <span class="score-percent">%</span>
+
+                    </div>
+
+                </div>
+
+                <p class="score-sublabel">Shoulders & Elbows</p>
+
+            </div>
+
+            <!-- LEG -->
+
+            <div class="score-card glass-card">
+
+                <h2>Leg Accuracy</h2>
+
+                <div class="score-ring-container small">
+
+                    <svg class="score-ring" viewBox="0 0 120 120">
+
+                        <circle class="score-ring-bg"
+                            cx="60"
+                            cy="60"
+                            r="54" />
+
+                        <circle class="score-ring-fill leg"
+                            cx="60"
+                            cy="60"
+                            r="54"
+                            style="--score: {{ leg_accuracy }};"
+                            data-score="{{ leg_accuracy }}" />
+                    </svg>
+
+                    <div class="score-value">
+
+                        <span class="score-number"
+                            data-target="{{ leg_accuracy }}">0</span>
+
+                        <span class="score-percent">%</span>
+
+                    </div>
+
+                </div>
+
+                <p class="score-sublabel">Hips & Knees</p>
+
+            </div>
+
+        </div>
+
+        <!-- STATS -->
+
+        <div class="stats-row">
+
+            <div class="stat-card glass-card">
+                <span class="stat-icon">REF</span>
+
+                <div>
+                    <div class="stat-val">{{ result.get('ref_frames', 0) }}</div>
+                    <div class="stat-lbl">Ref Frames</div>
+                </div>
+            </div>
+
+            <div class="stat-card glass-card">
+                <span class="stat-icon">YOU</span>
+
+                <div>
+                    <div class="stat-val">{{ result.get('user_frames', 0) }}</div>
+                    <div class="stat-lbl">Your Frames</div>
+                </div>
+            </div>
+
+            <div class="stat-card glass-card">
+                <span class="stat-icon">CMP</span>
+
+                <div>
+                    <div class="stat-val">{{ scores.get('frames_compared', 0) }}</div>
+                    <div class="stat-lbl">Compared</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FEEDBACK -->
+
+        <div class="feedback-section">
+
+            <h2 class="feedback-title">Personalized Feedback</h2>
+
+            <div class="feedback-list">
+
+                {% if feedback %}
+
+                {% for item in feedback %}
+
+                <div class="feedback-card feedback-{{ item.get('severity', 'info') }}">
+
+                    <div class="feedback-badge">
+                        {{ item.get('type', 'info') | upper }}
+                    </div>
+
+                    <p>
+                        {{ item.get('message', 'No feedback available.') }}
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+                {% else %}
+
+                <div class="feedback-card feedback-info">
+
+                    <div class="feedback-badge">INFO</div>
+
+                    <p>No feedback available.</p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- ANGLE DIFFERENCES -->
+
+        {% if scores.get('angle_diffs') %}
+
+        <div class="angle-breakdown glass-card">
+
+            <h2>Average Angle Differences</h2>
+
+            <div class="angle-grid">
+
+                {% for angle_name, diff_val in scores.get('angle_diffs', {}).items() %}
+
+                {% set angle_diff = diff_val | float %}
+                {% set width = angle_diff / 90 * 100 %}
+
+                <div class="angle-item">
+
+                    <div class="angle-name">
+                        {{ angle_name | replace('_', ' ') | title }}
+                    </div>
+
+                    <div class="angle-bar-container">
+
+                        <div class="angle-bar"
+                            style="width: {{ 100 if width > 100 else width }}%;">
+
+                            <span>{{ angle_diff }} deg</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        <!-- VIDEOS -->
+
+        {% if videos %}
+
+        {% set ref_video_src = videos.get('reference_url', '') or '/videos/' ~ videos.get('reference', '') %}
+        {% set user_video_src = videos.get('user_url', '') or '/videos/' ~ videos.get('user', '') %}
+
+        {% set ref_video_type = 'video/webm' if ref_video_src.endswith('.webm') else 'video/mp4' %}
+        {% set user_video_type = 'video/webm' if user_video_src.endswith('.webm') else 'video/mp4' %}
+
+        <div class="skeleton-videos">
+
+            <h2 class="feedback-title">Skeleton Overlay Videos</h2>
+
+            <div class="video-grid">
+
+                <!-- REFERENCE VIDEO -->
+
+                <div class="video-card glass-card">
+
+                    <h3>Reference - Skeleton</h3>
+
+                    <video controls
+                        preload="metadata"
+                        class="skeleton-video">
+
+                        <source src="{{ ref_video_src }}"
+                            type="{{ ref_video_type }}">
+
+                        Your browser does not support video playback.
+
+                    </video>
+
+                </div>
+
+                <!-- USER VIDEO -->
+
+                <div class="video-card glass-card">
+
+                    <h3>Your Dance - Skeleton</h3>
+
+                    <video controls
+                        preload="metadata"
+                        class="skeleton-video">
+
+                        <source src="{{ user_video_src }}"
+                            type="{{ user_video_type }}">
+
+                        Your browser does not support video playback.
+
+                    </video>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        <!-- ACTIONS -->
+
+        <div class="result-actions">
+
+            <a href="/download/{{ result.get('session_id', '') }}"
+                class="btn btn-ghost btn-lg">
+
+                Download Results JSON
+
+            </a>
+
+            <a href="/upload"
+                class="btn btn-primary btn-lg">
+
+                Try Another Dance
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        <p>AI Dance Tutor - Built with Flask, MoveNet & OpenCV</p>
+    </footer>
+
+    <!-- SCRIPT -->
+
+    <script>
+
+        function animateScores() {
+
+            document.querySelectorAll('.score-number').forEach(el => {
+
+                const target = parseFloat(el.dataset.target) || 0;
+
+                const duration = 1500;
+
+                const startTime = performance.now();
+
+                function update(currentTime) {
+
+                    const elapsed = currentTime - startTime;
+
+                    const progress = Math.min(elapsed / duration, 1);
+
+                    const eased = 1 - Math.pow(1 - progress, 3);
+
+                    el.textContent = Math.round(target * eased);
+
+                    if (progress < 1) {
+
+                        requestAnimationFrame(update);
+
+                    } else {
+
+                        el.textContent = Math.round(target * 10) / 10;
+
+                    }
+                }
+
+                requestAnimationFrame(update);
+
+            });
+        }
+
+        function animateRings() {
+
+            document.querySelectorAll('.score-ring-fill').forEach(ring => {
+
+                const score = parseFloat(ring.dataset.score) || 0;
+
+                const circumference = 2 * Math.PI * 54;
+
+                const offset = circumference - (score / 100) * circumference;
+
+                ring.style.strokeDasharray = circumference;
+
+                ring.style.strokeDashoffset = circumference;
+
+                setTimeout(() => {
+
+                    ring.style.transition = 'stroke-dashoffset 1.5s ease-out';
+
+                    ring.style.strokeDashoffset = offset;
+
+                }, 200);
+
+            });
+        }
+
+        window.addEventListener('load', () => {
+
+            animateScores();
+
+            animateRings();
+
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+
+            entries.forEach(entry => {
+
+                if (entry.isIntersecting) {
+
+                    entry.target.classList.add('animate-in');
+
+                }
+
+            });
+
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll(
+            '.score-card, .feedback-card, .angle-breakdown, .video-card'
+        ).forEach(el => {
+
+            observer.observe(el);
+
+        });
+
+    </script>
+
+</body>
+
+</html>
